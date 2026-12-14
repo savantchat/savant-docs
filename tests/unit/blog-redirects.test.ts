@@ -21,6 +21,13 @@ const movedPosts = [
   },
 ];
 
+const blogAliases = [
+  {
+    alias: 'building-a-20000-vulnerability-reference-book',
+    postFile: 'blog/2026-04-03-building-autonomous-auditor-vulnerability-reference-book/index.mdx',
+  },
+];
+
 const movedTags = [
   {slug: 'github', label: 'github', docFile: 'docs/howto-load-non-standard-projects/index.mdx'},
   {slug: 'zip', label: 'zip', docFile: 'docs/howto-load-non-standard-projects/index.mdx'},
@@ -68,6 +75,20 @@ describe('moved blog posts redirect to their docs page', () => {
     for (const rule of redirects) {
       expect(live.has(rule.source.replace(/\/$/, '')), `${rule.source} shadows a live post`).toBe(false);
     }
+  });
+});
+
+describe.each(blogAliases)('blog alias /blog/$alias redirects to its published post', ({alias, postFile}) => {
+  test.each(['', '/'])('/blog/' + alias + '%s answers 301', suffix => {
+    const source = `/blog/${alias}${suffix}`;
+    const rule = redirects.find(r => r.source === source);
+    expect(rule, `serve.json has no redirect for ${source}`).toBeDefined();
+    expect(rule?.destination).toBe(`/blog/${frontmatterSlug(postFile)}/`);
+    expect(rule?.type).toBe(301);
+  });
+
+  it('targets a blog post that is still published', () => {
+    expect(liveBlogFiles()).toContain(postFile);
   });
 });
 
